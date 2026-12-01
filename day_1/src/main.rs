@@ -28,7 +28,12 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     if let Some((a, b, c)) = top_three_ids(&counts) {
         let mult = a * b * c;
-        println!("Top 3 IDs: ({}, {}, {}), Solution: {}", a, b, c, mult);
+        println!("Top 3 IDs: ({}, {}, {}), Solution 1: {}", a, b, c, mult);
+    }
+
+    if let Some((a, b, c)) = bot_three_ids(&counts) {
+        let mult = a * b * c;
+        println!("Top 3 IDs: ({}, {}, {}), Solution 2: {}", a, b, c, mult);
     }
 
     Ok(())
@@ -56,4 +61,36 @@ fn top_three_ids(counts: &[usize]) -> Option<(usize, usize, usize)> {
     }
 
     Some((top[0].0, top[1].0, top[2].0))
+}
+
+fn bot_three_ids(counts: &[usize]) -> Option<(usize, usize, usize)> {
+    if counts.len() < 3 {
+        return None;
+    }
+
+    // Track the top 3 as (id, count)
+    let mut bot = [(0, usize::MAX); 3];
+
+    for (id, &count) in counts.iter().enumerate() {
+        if count == 0 {
+            continue;
+        }
+
+        if count < bot[0].1 {
+            bot[2] = bot[1];
+            bot[1] = bot[0];
+            bot[0] = (id, count);
+        } else if count < bot[1].1 {
+            bot[2] = bot[1];
+            bot[1] = (id, count);
+        } else if count < bot[2].1 {
+            bot[2] = (id, count);
+        }
+    }
+
+    if bot[2].1 == usize::MAX {
+        return None;
+    }
+
+    Some((bot[0].0, bot[1].0, bot[2].0))
 }
